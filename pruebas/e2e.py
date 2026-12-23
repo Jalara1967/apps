@@ -1,5 +1,5 @@
 """Prueba las apps como un iPhone: sin errores, bloqueo y desbloqueo de lo de pago, imagen para compartir y sin internet.
-Uso: python3 pruebas/e2e.py [puentazo bocadillos cuadralo]   (necesita Playwright y Chrome)"""
+Uso: python3 pruebas/e2e.py [puentazo bocadillos cuadralo mi_dinero]   (necesita Playwright y Chrome)"""
 import asyncio, base64, functools, http.server, pathlib, re, sys, threading, traceback
 from playwright.async_api import async_playwright, expect
 
@@ -159,11 +159,88 @@ async def cuadralo(b):
     await sin_internet(c, g, otra)
     assert not g.errores, g.errores; await c.close()
 
+CSV_TR = """"datetime","date","account_type","category","type","asset_class","name","symbol","shares","price","amount","fee","tax","currency","original_amount","original_currency","fx_rate","description","transaction_id","counterparty_name","counterparty_iban","payment_reference","mcc_code"
+"2026-09-01T10:00:00Z","2026-09-01","DEFAULT","CASH","TRANSFER_INBOUND","","","","","","2000.000000","","","EUR","","","","x","t1","Empresa","","",""
+"2026-09-05T10:00:00Z","2026-09-05","DEFAULT","TRADING","BUY","FUND","ETF Mundo","IE2","10.0000000000","100.0000000000","-1000.00","-1.00","","EUR","","","","x","t2","","","",""
+"2026-11-20T10:00:00Z","2026-11-20","DEFAULT","CASH","CARD_TRANSACTION","","KIOSCO 12","","","","-7.000000","","","EUR","","","","x","t5","","","","5999"
+"2026-12-05T10:00:00Z","2026-12-05","DEFAULT","CASH","CARD_TRANSACTION","","<img src=x onerror=window.malo=1>","","","","-20.000000","","","EUR","","","","x","t3","","","","5813"
+"2026-12-06T10:00:00Z","2026-12-06","DEFAULT","CASH","CARD_TRANSACTION","","PLATAFORMA P2P","","","","-100.000000","","","EUR","","","","x","t4","","","","6012"
+"2026-12-07T10:00:00Z","2026-12-07","DEFAULT","CASH","CARD_TRANSACTION","","KIOSCO 7","","","","-3.500000","","","EUR","","","","x","t6","","","","5999"
+""".encode()
+
+async def mi_dinero(b):
+    fuera = []
+    c = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='es-ES', timezone_id='Europe/Madrid', accept_downloads=True)
+    await c.clock.install(time='2026-12-23T19:30:00+01:00'); c.on('request', lambda r: fuera.append(r.url) if not r.url.startswith((WEB, 'data:', 'blob:')) else None)
+    g = await c.new_page(); g.errores = []; g.on('pageerror', lambda e: g.errores.append(str(e))); g.on('console', lambda m: g.errores.append(m.text) if m.type == 'error' and 'ERR_INTERNET_DISCONNECTED' not in m.text else None)
+    await g.goto(WEB + 'mi-dinero/')
+    v, grande, d = g.locator('#vista'), g.locator('#vista .grande .precio'), g.locator('dialog')
+    async def ir(s): await g.locator(f'nav a[href="#{s}"]').click()
+    async def teclea(t): [await g.locator(f'[data-k="{k}"]').click() for k in t]
+    async def subir(datos): await g.set_input_files('#archivo', files=[{'name': 'x.csv', 'mimeType': 'text/csv', 'buffer': datos}])
+    # primera vez: avisa de lo que falta y calcula la fecha
+    await g.fill('#sueldo', '1500'); await g.fill('#fijos', '400'); await g.fill('#invertir', '1200'); await v.locator('.boton').click(); await expect(v.locator('.error')).to_contain_text('suman más de lo que cobras')
+    await g.fill('#invertir', '400'); await expect(v.locator('.queda')).to_contain_text('700,00'); await v.locator('.boton').click(); await expect(v.locator('.error')).to_contain_text('naciste')
+    await g.fill('#nace', '1995-03'); await g.fill('#tengo', '10.000'); await g.fill('#vivir', '1000'); await sin_desbordes(g, 'primera vez'); await v.locator('.boton').click()
+    await expect(grande).to_have_text('700,00€'); await g.reload(); await expect(grande).to_have_text('700,00€')
+    # un gasto: teclear, tocar dónde y ya; deshacer; el mismo dos veces sale en «lo de siempre»
+    async def cafe():
+        await g.locator('#apuntar').click(); await teclea('12,509⌫⌫'); await expect(d.locator('.tecleado')).to_have_text('12,00€'); await teclea('⌫⌫'); await teclea('0'); await expect(d.locator('.tecleado')).to_have_text('10,00€'); await g.fill('dialog [name=n]', 'Cena'); await d.locator('[data-c=bares]').click(); await expect(d).to_have_count(0)
+    await g.locator('#apuntar').click(); await d.locator('[data-c=super]').click(); await expect(d.locator('.error')).to_contain_text('importe'); await d.locator('.cerrar').click()
+    await cafe(); await expect(grande).to_have_text('690,00€'); await g.locator('#deshacer button').click(); await expect(grande).to_have_text('700,00€')
+    await cafe(); await cafe(); await expect(grande).to_have_text('680,00€'); await v.locator('[data-siempre]').click(); await expect(grande).to_have_text('670,00€'); await sin_desbordes(g, 'mes')
+    # cambiar y borrar
+    await v.locator('[data-gasto]').first.click(); await expect(d.locator('[aria-pressed=true]')).to_have_text('Bares'); await teclea('⌫⌫'); await teclea('25'); await d.locator('[data-c=copas]').click(); await expect(grande).to_have_text('655,00€')
+    await v.locator('[data-gasto]').filter(has_text='Copas').click(); await d.locator('#borrar').click(); await expect(grande).to_have_text('680,00€'); await g.locator('#deshacer button').click(); await expect(grande).to_have_text('655,00€')
+    # pasarse del mes lo dice
+    await g.locator('#apuntar').click(); await teclea('700'); await d.locator('[data-c=compras]').click(); await expect(v.locator('.mal')).to_contain_text('Te has pasado'); await expect(grande).to_have_text('45,00€'); await g.locator('#deshacer button').click(); await expect(v.locator('.mal')).to_have_count(0)
+    # dinero extra, con horas
+    await ir('extra'); await g.locator('#apuntar').click(); await teclea('60'); await g.fill('dialog [name=h]', '4'); await d.locator('[data-s="0"]').click()
+    await expect(grande).to_have_text('60,00€'); await expect(v.locator('.unidad')).to_contain_text('Te faltan 440,00'); await expect(v.locator('.unidad')).to_contain_text('30 horas de Evaluar IA'); await sin_desbordes(g, 'extra')
+    await g.locator('#apuntar').click(); await teclea('40'); await g.fill('dialog [name=n]', 'Vecina'); await d.locator('form button').click(); await expect(grande).to_have_text('100,00€')
+    # préstamo: fechas, aviso y vuelta con intereses
+    await ir('invertido'); await expect(grande).to_have_text('10.000,00€'); await g.locator('#apuntar').click()
+    await g.fill('dialog [name=n]', 'Plataforma'); await g.fill('dialog [name=e]', '200'); await g.fill('dialog [name=i]', '10'); await g.fill('dialog [name=desde]', '2026-12-01'); await d.locator('form .boton').click(); await expect(d.locator('.error')).to_contain_text('cuándo vuelve')
+    await g.fill('dialog [name=hasta]', '2027-01-30'); await d.locator('form .boton').click(); await expect(v.locator('[data-prestamo]')).to_contain_text('Vence en 38 días, el 30 de enero'); await expect(grande).to_have_text('10.200,00€')
+    await v.locator('[data-avisar]').click(); assert '20270130T100000' in await d.locator('a').get_attribute('href')
+    async with g.expect_download() as x: await d.locator('button.claro').click()
+    assert b'BEGIN:VALARM' in pathlib.Path(await (await x.value).path()).read_bytes(); await d.locator('.cerrar').click()
+    await sin_desbordes(g, 'invertido')
+    # archivo de Trade Republic: entra, no repite, no ejecuta nada raro y se puede dejar como estaba
+    await subir(b'fecha;importe\n1;2'); await expect(d).to_contain_text('no me vale'); await d.locator('.cerrar').click()
+    await subir(CSV_TR); await expect(d).to_contain_text('He quitado los 10.000,00'); await sin_desbordes(g, 'leído'); await d.locator('.enlace').click(); await expect(grande).to_have_text('10.200,00€')
+    await subir(CSV_TR); await d.locator('.boton').click(); await expect(grande).to_have_text('2.068,50€')
+    await subir(CSV_TR); await expect(d.locator('.fila').first).to_have_text('Gastos nuevos0'); await d.locator('.boton').click(); await expect(grande).to_have_text('2.068,50€')
+    await v.locator('[data-suelto]').click(); await expect(d.locator('[name=e]')).to_have_value('100'); await d.locator('[name=libre]').check(); await d.locator('form .boton').click(); await expect(v.locator('[data-suelto]')).to_have_count(0); await expect(grande).to_have_text('2.168,50€')
+    await v.locator('[data-vuelto]').first.click(); await d.locator('form .boton').click(); await expect(v).to_contain_text('Intereses y dividendos de 2026'); await expect(grande).to_have_text('1.968,50€')
+    # al mover un comercio se mueven los iguales, también los de otros meses
+    await ir('mes'); await expect(v.get_by_text('<img src=x')).to_be_visible(); assert await g.evaluate('window.malo') is None
+    await v.locator('[data-gasto]').filter(has_text='KIOSCO 7').click(); await d.locator('[data-c=estanco]').click(); await expect(g.locator('#aviso')).to_contain_text('otro igual')
+    await g.locator('#antes').click(); await expect(g.locator('#titulo')).to_have_text('Noviembre'); await expect(v.locator('[data-gasto]')).to_contain_text('Estanco'); await expect(v.locator('.nombre').first).to_have_text('Te sobró en noviembre'); await g.locator('#despues').click()
+    # la fecha: la misma que sale de las cuentas, y la barra lee cada edad
+    await ir('fecha'); a = await g.evaluate("plan(D, D.yo.invertir, hoy()).edad"); await expect(grande).to_have_text(f'{a}años'); await expect(g.locator('#lectura')).to_contain_text('A los 40 tendrías')
+    await g.locator('#edad').fill('50'); await expect(g.locator('#lectura')).to_contain_text('A los 50 tendrías'); await g.locator('summary').click(); await sin_desbordes(g, 'fecha')
+    # copia: guardar, estropear, recuperar
+    async with g.expect_download() as x: await g.locator('#numeros').click(); await g.evaluate("navigator.canShare = undefined"); await d.locator('[data-hacer=copiar]').click()
+    copia = pathlib.Path(await (await x.value).path()).read_bytes(); antes = await g.evaluate("(() => { const { copia, ...x } = D; return JSON.stringify(x); })()")
+    await g.set_input_files('#copia', files=[{'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': b'{}'}]); await expect(d).to_contain_text('no es una copia'); await d.locator('.cerrar').click()
+    await g.evaluate('localStorage.clear()'); await g.reload(); await expect(v).to_contain_text('¿Cuándo podrías dejar de trabajar?')
+    await g.set_input_files('#copia', files=[{'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': copia}]); await expect(grande).to_have_text(f'{a}años'); assert await g.evaluate("(() => { const { copia, ...x } = D; return JSON.stringify(x); })()") == antes
+    # si el móvil no deja guardar, lo dice; si lo guardado está roto, lo aparta en vez de pisarlo
+    await g.evaluate("void (Storage.prototype.setItem = () => { throw Error('lleno'); })"); await g.locator('#apuntar').click(); await d.locator('form .boton').click(); await expect(g.locator('#aviso')).to_contain_text('no me deja guardar')
+    await g.reload(); await g.evaluate("localStorage.setItem('mi-dinero', '{roto')"); await g.reload(); await expect(g.locator('#aviso')).to_contain_text('los he apartado'); assert await g.evaluate("localStorage.getItem('mi-dinero.apartado')") == '{roto'
+    await g.set_input_files('#copia', files=[{'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': copia}]); await expect(grande).to_have_text(f'{a}años')
+    # en Safari sin instalar, primero pide ponerla en la pantalla de inicio
+    k = await b.new_context(user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1', viewport={'width': 390, 'height': 844}); i = await k.new_page(); await i.goto(WEB + 'mi-dinero/'); await expect(i.locator('#vista')).to_contain_text('pantalla de inicio'); await i.locator('.enlace').last.click(); await expect(i.locator('#sueldo')).to_be_visible(); await k.close()
+    async def otra(g): await expect(g.locator('#vista .grande .precio')).to_have_text(f'{a}años'); await g.locator('nav a').first.click(); await g.locator('#apuntar').click(); await expect(g.locator('dialog')).to_be_visible()
+    await sin_internet(c, g, otra)
+    assert not fuera, fuera; assert not g.errores, g.errores; await c.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--disable-background-networking', '--disable-component-update'])
         mal = 0
-        for app in sys.argv[1:] or ['puentazo', 'bocadillos', 'cuadralo']:
+        for app in sys.argv[1:] or ['puentazo', 'bocadillos', 'cuadralo', 'mi_dinero']:
             try: await globals()[app](b); print('BIEN', app)
             except Exception as e: mal += 1; print('FALLA', app, type(e).__name__, str(e)[:700], '| línea', [x.lineno for x in traceback.extract_tb(e.__traceback__) if x.filename.endswith('e2e.py')])
         await b.close(); sys.exit(mal)

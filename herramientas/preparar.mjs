@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const WEB = 'https://jalara1967.github.io/apps/';
-const apps = ['puentazo', 'bocadillos', 'cuadralo'].filter(a => existsSync(`${a}/index.html`));
+const personales = ['mi-dinero']; // sin portada ni mapa del sitio
+const apps = ['puentazo', 'bocadillos', 'cuadralo', ...personales].filter(a => existsSync(`${a}/index.html`));
 const urls = [WEB];
 
 // ---- Puentazo: tabla y una página por comunidad ----
@@ -51,7 +52,7 @@ self.addEventListener('fetch', e => {
   }));
 });
 `);
-  urls.splice(1, 0, `${WEB}${a}/`);
+  if (!personales.includes(a)) urls.splice(1, 0, `${WEB}${a}/`);
 }
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`Listo: ${apps.join(', ')} y ${urls.length} páginas en el mapa del sitio.`);
