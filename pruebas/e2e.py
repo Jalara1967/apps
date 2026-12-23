@@ -181,12 +181,12 @@ async def mi_dinero(b):
     # primera vez: avisa de lo que falta y calcula la fecha
     await g.fill('#sueldo', '1500'); await g.fill('#fijos', '400'); await g.fill('#invertir', '1200'); await v.locator('.boton').click(); await expect(v.locator('.error')).to_contain_text('suman más de lo que cobras')
     await g.fill('#invertir', '400'); await expect(v.locator('.queda')).to_contain_text('700,00'); await v.locator('.boton').click(); await expect(v.locator('.error')).to_contain_text('naciste')
-    await g.fill('#nace', '1995-03'); await g.fill('#tengo', '10.000'); await g.fill('#vivir', '1000'); await sin_desbordes(g, 'primera vez'); await v.locator('.boton').click()
+    await g.fill('#nace', '1995-03'); await g.fill('#tengo', '10.000'); await g.fill('#vivir', '100'); await expect(v.locator('.queda')).to_contain_text('menos que tus gastos fijos'); await g.fill('#vivir', '1000'); await expect(v.locator('.queda')).not_to_contain_text('menos que tus gastos fijos'); await sin_desbordes(g, 'primera vez'); await v.locator('.boton').click()
     await expect(grande).to_have_text('700,00€'); await g.reload(); await expect(grande).to_have_text('700,00€')
     # un gasto: teclear, tocar dónde y ya; deshacer; el mismo dos veces sale en «lo de siempre»
     async def cafe():
         await g.locator('#apuntar').click(); await teclea('12,509⌫⌫'); await expect(d.locator('.tecleado')).to_have_text('12,00€'); await teclea('⌫⌫'); await teclea('0'); await expect(d.locator('.tecleado')).to_have_text('10,00€'); await g.fill('dialog [name=n]', 'Cena'); await d.locator('[data-c=bares]').click(); await expect(d).to_have_count(0)
-    await g.locator('#apuntar').click(); await d.locator('[data-c=super]').click(); await expect(d.locator('.error')).to_contain_text('importe'); await d.locator('.cerrar').click()
+    await g.locator('#apuntar').click(); await expect(d).to_be_focused(); await d.locator('[data-c=super]').click(); await expect(d.locator('.error')).to_contain_text('importe'); await d.locator('.cerrar').click()
     await cafe(); await expect(grande).to_have_text('690,00€'); await g.locator('#deshacer button').click(); await expect(grande).to_have_text('700,00€')
     await cafe(); await cafe(); await expect(grande).to_have_text('680,00€'); await v.locator('[data-siempre]').click(); await expect(grande).to_have_text('670,00€'); await sin_desbordes(g, 'mes')
     # cambiar y borrar

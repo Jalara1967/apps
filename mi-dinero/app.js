@@ -103,6 +103,7 @@ function vistaFecha() {
     unidad: p.n === 0 ? 'Ya tienes lo que necesitas' : p.fecha ? `En ${nombreMes(p.fecha)} de ${p.fecha.slice(0, 4)}` : 'Pon cuánto inviertes al mes', rayas: cod, clase: 'alta',
     lado: dl && p.n ? `<div class="etiqueta blanca chica"><p class="nombre">Un día libre cuesta</p>${precio(dl)}<p class="unidad">Si los inviertes, acabas un día antes</p></div>` : '',
   });
+  if (pocoParaVivir(yo)) t += `<p style="margin-top:14px">${pocoParaVivir(yo)}</p><button class="enlace" data-hacer="numeros">Corregirlo</button>`;
   if (p.n) t += `<section><h2>Qué la mueve</h2>${filaPlan('Como vas ahora', `Inviertes ${eur(a, 1)} al mes`, p)}${ex > 0 && ex < x ? filaPlan('Si todos los meses fueran como este', `Con ${eur(ex)} de extra`, plan(D, a + ex, h)) : ''}${x ? filaPlan(`Con ${eur(x, 1)} de extra`, `Inviertes ${eur(a + x, 1)} al mes`, px) + filaPlan(`Con ${eur(x * 2, 1)} de extra`, `Inviertes ${eur(a + x * 2, 1)} al mes`, plan(D, a + x * 2, h)) : ''}${nec === null ? '' : nec <= a ? `<p class="nota">Vas bien para los ${yo.meta}.</p>` : `<div class="fila"><span><b>Para dejarlo a los ${yo.meta}</b><span class="sub">Habría que invertir al mes, en total</span></span>${precio(Math.ceil(nec / 100) * 100)}</div>`}</section>`;
   const hasta = Math.min(90, Math.max(yo.meta + 2, p.fecha ? p.edad + 1 : ahora + 35));
   if (p.n && hasta > ahora + 1) {
@@ -134,7 +135,7 @@ function pintarDibujo() {
 // ---- Primera vez y tus números ----
 const camposNumeros = (yo, primera) => {
   const euros = c => c ? String(c / 100).replace('.', ',') : '', l = (n, t, s, v, x = 'inputmode="decimal"') => `<div class="linea"><label for="${n}">${t}${s && `<small>${s}</small>`}</label><input id="${n}" name="${n}" value="${esc(v)}" autocomplete="off" ${x}></div>`;
-  return `<div class="numeros">${l('sueldo', 'Cobras al mes', 'limpio, en euros', euros(yo.sueldo))}${l('fijos', 'Gastos fijos al mes', 'alquiler, móvil, gimnasio', euros(yo.fijos))}${l('invertir', 'Inviertes al mes', '', euros(yo.invertir))}${primera ? l('tengo', 'Ya tienes invertido', 'si no lo sabes, luego lo saca del archivo de Trade Republic', '') : ''}${l('extra', 'Quieres sacar aparte', 'al mes, fuera del sueldo', euros(yo.extra))}${l('nace', 'Naciste en', '', yo.nace, 'type="month" placeholder="AAAA-MM"')}${l('meta', 'Quieres dejarlo a los', 'años', yo.meta, 'inputmode="numeric"')}${l('vivir', 'Para vivir, al mes', 'en blanco, lo que gastas ahora', euros(yo.vivir))}</div>
+  return `<div class="numeros">${l('sueldo', 'Cobras al mes', 'limpio, en euros', euros(yo.sueldo))}${l('fijos', 'Gastos fijos al mes', 'alquiler, móvil, gimnasio', euros(yo.fijos))}${l('invertir', 'Inviertes al mes', '', euros(yo.invertir))}${primera ? l('tengo', 'Ya tienes invertido', 'si no lo sabes, luego lo saca del archivo de Trade Republic', '') : ''}${l('extra', 'Quieres ganar además del sueldo', 'al mes: ventas, trabajos por internet', euros(yo.extra))}${l('nace', 'Naciste en', '', yo.nace, 'type="month" placeholder="AAAA-MM"')}${l('meta', 'Quieres dejarlo a los', 'años', yo.meta, 'inputmode="numeric"')}${l('vivir', 'Necesitas para vivir', 'todo lo que gastas al mes, alquiler incluido. En blanco lo calculo yo', euros(yo.vivir))}</div>
     <details><summary>Supuestos de la cuenta</summary><div class="numeros">${l('real', 'Crece al año, en %', 'ya quitada la inflación', String(yo.real).replace('.', ','))}${l('retiro', 'Sacas cada año, en %', 'cuando vivas de ello', String(yo.retiro).replace('.', ','))}</div></details><p class="queda"></p><p class="error" role="alert"></p>`;
 };
 function leerNumeros(f) {
@@ -146,8 +147,9 @@ function leerNumeros(f) {
   const error = !yo.sueldo ? 'Falta lo que cobras al mes.' : presupuesto(yo) < 0 ? 'Entre gastos fijos e inversión suman más de lo que cobras.' : e < 10 || e > 100 ? 'Falta el mes en que naciste.' : !(yo.meta > 10 && yo.meta < 100) ? 'Pon a qué edad quieres dejarlo.' : !(yo.real >= 0 && yo.real <= 15) ? 'Lo que crece al año tiene que estar entre 0 y 15 %.' : !(yo.retiro >= 1 && yo.retiro <= 10) ? 'Lo que sacas cada año tiene que estar entre 1 y 10 %.' : '';
   return { yo, tengo, error };
 }
+const pocoParaVivir = yo => yo.vivir < yo.fijos ? ` <span class="tarde">Para vivir has puesto ${eur(yo.vivir, 1)}, menos que tus gastos fijos: la fecha saldría demasiado pronto.</span>` : '';
 function prepararNumeros(f, listo) {
-  const cuenta = () => { const { yo, error } = leerNumeros(f); f.querySelector('.queda').innerHTML = yo?.sueldo && presupuesto(yo) >= 0 ? `Te quedan <b>${eur(presupuesto(yo))}</b> al mes para gastar.` : ''; f.querySelector('.error').textContent = ''; return error; };
+  const cuenta = () => { const { yo, error } = leerNumeros(f); f.querySelector('.queda').innerHTML = yo?.sueldo && presupuesto(yo) >= 0 ? `Te quedan <b>${eur(presupuesto(yo))}</b> al mes para gastar.${pocoParaVivir(yo)}` : ''; f.querySelector('.error').textContent = ''; return error; };
   f.oninput = cuenta; cuenta();
   f.onsubmit = e => {
     e.preventDefault(); const { yo, tengo, error } = leerNumeros(f); if (error) { f.querySelector('.error').textContent = error; return; }

@@ -1,5 +1,5 @@
 // Lo crea herramientas/preparar.mjs. Guarda la app para que abra sin internet y la renueva por detrás.
-const V = 'mi-dinero-e0443c4956', ARCHIVOS = ["./","app.css","app.js","comun.js","config.js","fuentes.css","icono-192.png","icono-512.png","index.html","logica.js","manifest.webmanifest"];
+const V = 'mi-dinero-6be24dceb8', ARCHIVOS = ["./","app.css","app.js","comun.js","config.js","fuentes.css","icono-192.png","icono-512.png","index.html","logica.js","manifest.webmanifest"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('mi-dinero-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

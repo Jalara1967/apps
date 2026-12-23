@@ -41,7 +41,7 @@ function ventana(html) {
   d.querySelector('.cerrar').onclick = () => d.close();
   d.onclick = e => { if (e.target === d) d.close(); };
   d.onclose = () => d.remove();
-  document.body.append(d); d.showModal();
+  document.body.append(d); d.tabIndex = -1; d.style.outline = 'none'; d.showModal(); d.focus(); // si no, el iPhone marca la X al abrir
   return d;
 }
 
