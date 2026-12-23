@@ -1,5 +1,5 @@
 """Prueba las apps como un iPhone: sin errores, bloqueo y desbloqueo de lo de pago, imagen para compartir y sin internet.
-Uso: python3 pruebas/e2e.py [puentazo bocadillos cuadralo mi_dinero]   (necesita Playwright y Chrome)"""
+Uso: python3 pruebas/e2e.py [puentazo bocadillos cuadralo mi_dinero gimnasio]   (necesita Playwright y Chrome)"""
 import asyncio, base64, functools, http.server, pathlib, re, sys, threading, traceback
 from playwright.async_api import async_playwright, expect
 
@@ -236,11 +236,69 @@ async def mi_dinero(b):
     await sin_internet(c, g, otra)
     assert not fuera, fuera; assert not g.errores, g.errores; await c.close()
 
+async def gimnasio(b):
+    fuera = []; c = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='es-ES', timezone_id='Europe/Madrid', accept_downloads=True)
+    g = await c.new_page(); g.errores = []; g.on('pageerror', lambda e: g.errores.append(str(e))); g.on('console', lambda m: g.errores.append(m.text) if m.type == 'error' and 'ERR_INTERNET_DISCONNECTED' not in m.text else None)
+    g.on('request', lambda r: fuera.append(r.url) if not r.url.startswith((WEB, 'blob:', 'data:')) else None)
+    await g.clock.install(time='2026-12-23T11:00:00+01:00'); await g.goto(WEB + 'gimnasio/')
+    d, disco, antes, corre = g.locator('dialog'), g.locator('#disco'), g.locator('#antes'), g.clock.run_for
+    datos = lambda: g.evaluate("JSON.parse(localStorage.gimnasio)")
+    # primer día: zona, ejercicio y una serie con un toque
+    await sin_desbordes(g, 'vacío'); await g.locator('[data-zona=torso]').click(); await expect(d.locator('[data-elige]')).to_have_count(18); await d.locator('[data-elige=dominadas]').click()
+    await expect(g.locator('h1')).to_have_text('Dominadas'); await expect(antes).to_contain_text('La primera vez'); await expect(disco).to_contain_text('8'); await expect(g.locator('#que')).to_have_text('Serie 1 hecha')
+    await g.locator('[data-paso=n][data-v="1"]').click(); await disco.click(); s = (await datos())['series']; assert [(x['e'], x['kg'], x['n'], x['f']) for x in s] == [('dominadas', 0, 9, '2026-12-23')], s
+    await expect(g.locator('#que')).to_have_text('Descansa 1:30'); await corre(10000); await expect(g.locator('#que')).to_have_text('Descansa 1:20'); await g.locator('[data-hacer=mas]').click(); await expect(g.locator('#que')).to_have_text('Descansa 1:35')
+    await corre(96000); await expect(g.locator('#que')).to_have_text('Serie 2 hecha'); await expect(g.locator('.descanso button')).to_have_count(0)
+    # se puede apuntar sin esperar al descanso; el primer día no hay récord
+    await disco.click(); await disco.click(); assert len((await datos())['series']) == 3; await expect(antes).to_have_text('Primer día con este ejercicio.'); await g.locator('[data-hacer=saltar]').click(); await expect(g.locator('#que')).to_have_text('Serie 4 hecha')
+    # lastre: escrito a mano y manteniendo pulsado
+    await g.locator('[data-teclea=kg]').click(); await d.locator('input').fill('7,5'); await d.locator('.boton').click(); await expect(disco).to_contain_text('7,5kg'); m = await g.locator('[data-paso=kg][data-v="1"]').bounding_box()
+    await g.mouse.move(m['x'] + 20, m['y'] + 20); await g.mouse.down(); await corre(800); await g.mouse.up(); kg = await g.evaluate('pon.kg'); assert kg >= 17.5, kg; await corre(500); assert await g.evaluate('pon.kg') == kg
+    for _ in range(40): await g.locator('[data-paso=kg][data-v="-1"]').click()
+    assert await g.evaluate('pon.kg') == 0
+    # tocar un disco de la barra: cambiar, borrar y deshacer
+    await g.locator('[data-serie]').first.click(); await d.locator('[data-paso=n][data-v="1"]').click(); await d.locator('[data-ok]').click(); assert (await datos())['series'][0]['n'] == 10
+    await g.locator('[data-serie]').nth(1).click(); await d.locator('[data-borra]').click(); assert len((await datos())['series']) == 2; await corre(50); await g.locator('#deshacer button').click(); assert len((await datos())['series']) == 3
+    # ejercicio nuevo, con un nombre raro; no ejecuta nada
+    await g.locator('.otro').click(); await d.locator('input').fill('<img src=x onerror=malo=1>'); await d.locator('[data-crea]').click(); await d.locator('label.pierna').click(); await d.get_by_text('Segundos').click(); await expect(d.locator('#saltos')).to_be_hidden(); await d.locator('.boton').click()
+    await expect(g.locator('h1')).to_contain_text('<img'); assert await g.evaluate('window.malo') is None; await sin_desbordes(g, 'nombre largo')
+    # cronómetro: cuenta atrás, cuenta y apunta lo que ha durado
+    await expect(g.locator('#que')).to_have_text('Empezar'); await disco.click(); await expect(g.locator('#que')).to_have_text('Colócate'); await disco.click(); await expect(g.locator('#que')).to_have_text('Empezar')
+    await disco.click(); await corre(3000); await expect(g.locator('#que')).to_have_text('Toca al acabar'); await corre(42000); await expect(disco).to_contain_text('0:4'); await disco.click(); assert (await datos())['series'][-1]['n'] in (42, 43), (await datos())['series'][-1]
+    await g.locator('[data-hacer=saltar]').click(); await g.locator('[data-hacer=directo]').click(); assert (await datos())['series'][-1]['n'] in (42, 43) and len((await datos())['series']) == 5
+    await g.locator('.tira [data-ir=dominadas]').click(); await expect(g.locator('h1')).to_have_text('Dominadas')
+    # otro día: propone lo de la última vez, avisa del récord y repite el día entero
+    await g.clock.set_system_time('2026-12-28T10:00:00+01:00'); await g.reload(); await expect(g.locator('[data-repetir]')).to_have_count(1); await expect(g.locator('[data-repetir]')).to_contain_text('Miércoles'); await g.locator('[data-repetir]').click()
+    await expect(g.locator('.tira button')).to_have_count(2); await expect(g.locator('h1')).to_have_text('Dominadas'); await expect(antes).to_have_text('El miércoles hiciste 10, 9 y 9.'); await expect(disco).to_contain_text('10')
+    await disco.click(); await expect(antes).to_contain_text('El miércoles'); await expect(disco).to_contain_text('9'); await g.locator('[data-paso=n][data-v="1"]').click(); await g.locator('[data-paso=n][data-v="1"]').click(); await disco.click(); await expect(antes).to_have_text('¡Récord! Nunca habías hecho 11 reps.')
+    await sin_desbordes(g, 'entrenando')
+    # días: calendario, detalle, progreso, cambiar de nombre
+    await g.locator('#secciones a').last.click(); await expect(g.locator('h1')).to_have_text('Diciembre'); await expect(g.locator('.calendario button:not(:disabled)')).to_have_count(2); await expect(g.locator('#vista')).to_contain_text('Has entrenado 2 días este mes'); await g.locator('[data-dia="2026-12-23"]').click(); await expect(g.locator('#vista')).to_contain_text('5 series'); await sin_desbordes(g, 'días')
+    await g.locator('[data-progreso=dominadas]').first.click(); await expect(d.locator('.sesion')).to_have_count(2); await expect(d).to_contain_text('Lo mejor: 11 reps, hoy'); await d.locator('[data-edita]').click(); await d.locator('[name=n]').fill('Dominadas anchas'); await d.locator('.boton').click(); await expect(g.locator('#vista')).to_contain_text('Dominadas anchas')
+    await g.locator('[data-mes="-1"]').click(); await expect(g.locator('h1')).to_have_text('Noviembre'); await expect(g.locator('#vista')).to_contain_text('Ningún día apuntado'); await g.locator('[data-mes="1"]').click(); await expect(g.locator('[data-mes="1"]')).to_be_disabled()
+    await g.get_by_text('2:00').click(); assert (await datos())['descanso'] == 120
+    # copia: guardar, vaciar, recuperar; almacén lleno; datos rotos
+    await g.evaluate('navigator.canShare = undefined')
+    async with g.expect_download() as x: await g.locator('[data-hacer=copiar]').click()
+    copia = pathlib.Path(await (await x.value).path()).read_bytes(); n = len((await datos())['series'])
+    await g.set_input_files('#copia', files=[{'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': b'{}'}]); await expect(d).to_contain_text('no es una copia'); await d.locator('.cerrar').click()
+    await g.evaluate('localStorage.clear()'); await g.reload(); await g.set_input_files('#copia', files=[{'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': copia}]); await expect(g.locator('.calendario button:not(:disabled)')).to_have_count(2); assert len((await datos())['series']) == n
+    await g.evaluate("localStorage.setItem('gimnasio', '{roto')"); await g.reload(); await corre(400); await expect(g.locator('#aviso')).to_contain_text('los he apartado'); assert await g.evaluate("localStorage.getItem('gimnasio.apartado')") == '{roto'
+    await g.set_input_files('#copia', files=[{'name': 'x.txt', 'mimeType': 'text/plain', 'buffer': copia}]); await g.locator('#secciones a').first.click(); await g.evaluate("void (Storage.prototype.setItem = () => { throw Error('lleno'); })"); await g.locator('.tira [data-ir=dominadas]').click(); await disco.click(); await corre(50); await expect(g.locator('#aviso')).to_contain_text('no me deja guardar'); await g.reload()
+    # tamaño de los botones en un iPhone pequeño
+    await g.set_viewport_size({'width': 320, 'height': 568}); corto = await g.evaluate("[...document.querySelectorAll('button')].filter(b => b.offsetParent && (b.offsetHeight < 44 || b.offsetWidth < 44)).map(b => b.textContent)"); assert not corto, corto; assert await g.evaluate('document.documentElement.scrollWidth') <= 320; await g.set_viewport_size({'width': 390, 'height': 844})
+    # en Safari sin instalar, primero pide ponerla en la pantalla de inicio
+    k = await b.new_context(user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1', viewport={'width': 390, 'height': 844}); i = await k.new_page(); await i.goto(WEB + 'gimnasio/'); await expect(i.locator('#vista')).to_contain_text('pantalla de inicio'); await i.locator('[data-hacer=seguir]').click(); await expect(i.locator('[data-zona]')).to_have_count(4); await k.close()
+    assert not fuera, fuera; assert not g.errores, g.errores; await c.close()
+    c, g = await abrir(b, 'gimnasio')
+    async def otra(g): await g.locator('[data-zona=saltos]').click(); await g.locator('[data-elige=baloncesto]').click(); await g.locator('#disco').click(); await expect(g.locator('.barra text')).to_have_text('60')
+    await sin_internet(c, g, otra); assert not g.errores, g.errores; await c.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--disable-background-networking', '--disable-component-update'])
         mal = 0
-        for app in sys.argv[1:] or ['puentazo', 'bocadillos', 'cuadralo', 'mi_dinero']:
+        for app in sys.argv[1:] or ['puentazo', 'bocadillos', 'cuadralo', 'mi_dinero', 'gimnasio']:
             try: await globals()[app](b); print('BIEN', app)
             except Exception as e: mal += 1; print('FALLA', app, type(e).__name__, str(e)[:700], '| línea', [x.lineno for x in traceback.extract_tb(e.__traceback__) if x.filename.endswith('e2e.py')])
         await b.close(); sys.exit(mal)

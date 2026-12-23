@@ -2,7 +2,7 @@
 
 Cada carpeta es una app entera: se abre con un enlace, se instala en el móvil y funciona sin internet. No hay servidor ni cuentas de usuario.
 
-`mi-dinero` es de uso propio: no se vende, no sale en la portada ni en el mapa del sitio, y lo que se apunta en ella se queda en cada móvil.
+`mi-dinero` y `gimnasio` son de uso propio: no se venden, no salen en la portada ni en el mapa del sitio, y lo que se apunta en ellas se queda en cada móvil.
 
 ## Publicar gratis en GitHub Pages
 1. Crea en GitHub un repositorio público que se llame `apps` y sube todo lo que hay aquí.

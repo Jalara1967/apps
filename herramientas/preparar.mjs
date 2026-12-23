@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const WEB = 'https://jalara1967.github.io/apps/';
-const personales = ['mi-dinero']; // sin portada ni mapa del sitio
+const personales = ['mi-dinero', 'gimnasio']; // sin portada ni mapa del sitio
 const apps = ['puentazo', 'bocadillos', 'cuadralo', ...personales].filter(a => existsSync(`${a}/index.html`));
 const urls = [WEB];
 
