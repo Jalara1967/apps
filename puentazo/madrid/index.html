@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es" data-region="madrid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puentes 2027 en Madrid: pide 3 días y descansa 10</title>
+<meta name="claude:search" content="Calculadora de vacaciones y puentes de 2027 para España. Eliges comunidad, días de vacaciones y qué días trabajas, y te dice qué días pedir para encadenar más descanso. Parece un panel azul de autopista con puentes dibujados. También: calendario laboral 2027, optimizador de vacaciones.">
+<meta name="description" content="Festivos y puentes de 2027 en Madrid. El mejor: pide 3 días y descansa 10, del vie 19 al dom 28 de marzo. Calcula el tuyo gratis, también si trabajas sábados.">
+<link rel="canonical" href="https://jalara1967.github.io/apps/puentazo/madrid/">
+<base href="../">
+<meta name="theme-color" content="#0b57b0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Madrid 2027: pide 3 días y descansa 10">
+<meta property="og:description" content="Pon tu comunidad y tus días y te digo cuándo pedir vacaciones en 2027.">
+<meta property="og:image" content="https://jalara1967.github.io/apps/puentazo/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header>
+  <svg class="paisaje" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cielo1)"/><stop offset="1" stop-color="var(--cielo2)"/></linearGradient>
+    </defs>
+    <path d="M0 0H800V700H0Z" fill="url(#cielo)"/>
+    <circle cx="566" cy="84" r="58" fill="var(--sol)"/>
+    <path d="M0 470C90 400 170 382 260 420S420 360 520 404S700 372 800 430V700H0Z" fill="var(--monte1)"/>
+    <path d="M0 512C120 456 220 470 330 500S560 452 800 506V700H0Z" fill="var(--monte2)"/>
+    <path d="M0 548H800V700H0Z" fill="var(--campo)"/>
+    <path d="M372 526H428L700 700H100Z" fill="var(--asfalto)"/>
+    <path d="M384 526H388L160 700H128ZM412 526H416L672 700H640Z" fill="#fff"/>
+    <path d="M398.500 534H401.500L402.500 548H397.500ZM396.500 560H403.500L406 586H394ZM392.500 602H407.500L412 644H388ZM386 664H414L419 700H381Z" fill="#fff"/>
+  </svg>
+  <p class="marca">Puentazo <b>2027</b></p>
+  <div class="portico">
+    <div class="panel" id="portada">
+      <label class="sr" for="region">Tu comunidad</label>
+      <select id="region"></select>
+      <h1 id="titular">Pides 3 días y descansas 10</h1>
+      <div id="puentePortada"></div>
+      <p id="detallePortada">Semana Santa: del vie 19 al dom 28 de marzo</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="banda" id="ajustes">
+  <h2>Monta tu año</h2>
+  <div class="campos">
+    <div class="campo"><label for="dias">Días de vacaciones que te quedan</label>
+      <div class="mando"><button type="button" data-suma="-1" aria-label="Un día menos">−</button><input id="dias" type="number" inputmode="numeric" min="1" max="40"><button type="button" data-suma="1" aria-label="Un día más">+</button></div></div>
+    <fieldset class="campo"><legend>Te los cuentan en días</legend><div class="tira" id="cuenta"></div></fieldset>
+    <fieldset class="campo"><legend>Días que trabajas</legend><div class="tira siete" id="trabaja"></div></fieldset>
+    <fieldset class="campo"><legend>Seguidos en verano</legend><div class="tira" id="semanas"></div></fieldset>
+    <fieldset class="campo ancho"><legend>Meses en los que no puedes pedir</legend><div class="tira doce" id="vetados"></div></fieldset>
+    <div class="campo ancho"><span class="et">Los 2 festivos de tu pueblo o ciudad (opcional)</span>
+      <div class="fila"><input type="date" id="local1" aria-label="Primer festivo local" min="2027-01-01" max="2027-12-31"><input type="date" id="local2" aria-label="Segundo festivo local" min="2027-01-01" max="2027-12-31"></div></div>
+  </div>
+</section>
+
+<section class="banda carretera" id="plan">
+  <h2 id="resumen"></h2>
+  <p id="sobran"></p>
+  <div class="salidas" id="salidas"></div>
+  <div class="acciones">
+    <button class="boton" id="compartir">Compartir mi año</button>
+    <button class="boton hueco" id="exportar">Pasarlo al calendario del móvil</button>
+  </div>
+</section>
+
+<section class="banda" id="mapa">
+  <h2>Tu 2027 de un vistazo</h2>
+  <p class="claves"><span class="d pido">4</span> lo pides <span class="d libre">5</span> descansas <span class="d fiesta">6</span> festivo</p>
+  <div class="meses" id="meses"></div>
+</section>
+
+<section class="banda pareja" id="pareja">
+  <h2>¿Y si os vais dos?</h2>
+  <p>Pon los datos de la otra persona. Busca los días en los que libráis a la vez, aunque viva en otra comunidad o trabaje otros días.</p>
+  <div class="campos">
+    <div class="campo"><label for="region2">Su comunidad</label><select id="region2"></select></div>
+    <div class="campo"><label for="dias2">Días que le quedan</label>
+      <div class="mando"><button type="button" data-suma="-1" aria-label="Un día menos">−</button><input id="dias2" type="number" inputmode="numeric" min="1" max="40"><button type="button" data-suma="1" aria-label="Un día más">+</button></div></div>
+    <fieldset class="campo"><legend>Se los cuentan en días</legend><div class="tira" id="cuenta2"></div></fieldset>
+    <fieldset class="campo"><legend>Días que trabaja</legend><div class="tira siete" id="trabaja2"></div></fieldset>
+  </div>
+  <h3 id="resumen2" aria-live="polite"></h3>
+  <div class="salidas" id="salidas2"></div>
+  <button class="boton oscuro" id="abrir"></button>
+</section>
+
+<section class="banda" id="comunidades">
+  <h2 id="tituloFestivos">Festivos de 2027 en Madrid</h2>
+  <ul id="listaFestivos"><li><b>vie 1 de enero</b> Año Nuevo</li><li><b>mié 6 de enero</b> Reyes</li><li><b>vie 19 de marzo</b> San José</li><li><b>jue 25 de marzo</b> Jueves Santo</li><li><b>vie 26 de marzo</b> Viernes Santo</li><li><b>sáb 1 de mayo</b> Día del Trabajo</li><li><b>lun 16 de agosto</b> Lunes de la Asunción</li><li><b>mar 12 de octubre</b> Fiesta Nacional</li><li><b>lun 1 de noviembre</b> Todos los Santos</li><li><b>lun 6 de diciembre</b> Constitución</li><li><b>mié 8 de diciembre</b> Inmaculada</li><li><b>sáb 25 de diciembre</b> Navidad</li></ul>
+  <h2>El mejor descanso de 2027 en cada comunidad</h2>
+  <p>Calculado para quien trabaja de lunes a viernes, sin contar los 2 festivos locales.</p>
+  <table><thead><tr><th>Comunidad</th><th>Pides</th><th>Libras</th><th>Fechas</th></tr></thead><tbody><!--TABLA--><tr><td><a href="andalucia/">Andalucía</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="aragon/">Aragón</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="asturias/">Asturias</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="baleares/">Baleares</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-tenerife/">Canarias: Tenerife</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-gran-canaria/">Canarias: Gran Canaria</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-la-palma/">Canarias: La Palma</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-lanzarote/">Canarias: Lanzarote y La Graciosa</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-fuerteventura/">Canarias: Fuerteventura</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-el-hierro/">Canarias: El Hierro</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="canarias-la-gomera/">Canarias: La Gomera</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="cantabria/">Cantabria</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="castilla-la-mancha/">Castilla-La Mancha</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="castilla-y-leon/">Castilla y León</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="cataluna/">Cataluña</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="aran/">Cataluña: Val d’Aran</a></td><td>5</td><td>11</td><td>jue 17 al dom 27 de junio</td></tr><tr><td><a href="ceuta/">Ceuta</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="valencia/">Comunitat Valenciana</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="extremadura/">Extremadura</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="galicia/">Galicia</a></td><td>3</td><td>10</td><td>vie 19 al dom 28 de marzo</td></tr><tr><td><a href="la-rioja/">La Rioja</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="madrid/">Madrid</a></td><td>3</td><td>10</td><td>vie 19 al dom 28 de marzo</td></tr><tr><td><a href="melilla/">Melilla</a></td><td>3</td><td>9</td><td>sáb 4 al dom 12 de diciembre</td></tr><tr><td><a href="murcia/">Murcia</a></td><td>3</td><td>10</td><td>vie 19 al dom 28 de marzo</td></tr><tr><td><a href="navarra/">Navarra</a></td><td>3</td><td>11</td><td>vie 19 al lun 29 de marzo</td></tr><tr><td><a href="pais-vasco/">País Vasco</a></td><td>5</td><td>11</td><td>sáb 2 al mar 12 de octubre</td></tr><!--/TABLA--></tbody></table>
+  <h2>Dudas</h2>
+  <details><summary>¿De dónde salen los festivos?</summary><p>De la relación oficial de fiestas laborales para 2027, publicada en el BOE del 13 de octubre de 2026. Los 2 locales los fija cada ayuntamiento: ponlos arriba y el cálculo cambia solo.</p></details>
+  <details><summary>¿Qué diferencia hay entre días laborables y naturales?</summary><p>Si te cuentan días laborables, los fines de semana y festivos no gastan. Si te cuentan naturales, gastan todos los que haya entre el primer y el último día que pides. Algunas empresas cuentan además la semana entera: míralo en tu convenio.</p></details>
+  <details><summary>¿Mi empresa puede decirme que no?</summary><p>Sí. Las fechas se pactan entre los dos y tienes derecho a conocerlas con dos meses de antelación (artículo 38 del Estatuto de los Trabajadores). Por eso conviene pedir los puentes pronto.</p></details>
+  <details><summary>¿Guardas mis datos?</summary><p>No. Todo se calcula en tu móvil y ahí se queda.</p></details>
+</section>
+</main>
+
+<footer class="banda"><p>Puentazo es una ayuda para organizarte. Antes de comprar billetes, confirma las fechas con tu empresa y con el calendario de tu ayuntamiento.</p></footer>
+
+<script src="config.js"></script>
+<script src="codigos.js"></script>
+<script src="comun.js"></script>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

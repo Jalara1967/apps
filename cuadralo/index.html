@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuádralo</title>
+<meta name="claude:search" content="Generador de cuadrantes de turnos para bares, tiendas y pequeños negocios, en español. Se pone el equipo, se toca un botón y reparte la semana respetando los descansos legales de España. Incluye un comprobador para trabajadores: si tu horario cumple la ley. Parece un cuaderno de cuadros corregido con boli rojo. También: planificador de horarios, plantilla de turnos.">
+<meta name="description" content="Haz el cuadrante de turnos de tu bar o tienda en segundos, desde el móvil y sin registrarte. Reparte la semana solo, respeta las 12 horas entre turnos y el descanso semanal, y lo mandas por WhatsApp.">
+<meta name="theme-color" content="#1d3fa6">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cuádralo: el cuadrante de turnos, hecho solo">
+<meta property="og:description" content="Reparte la semana en segundos y avisa si algo incumple los descansos.">
+<meta property="og:image" content="https://jalara1967.github.io/apps/cuadralo/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <p class="marca">Cuádralo</p>
+  <nav class="tira"><a href="#cuadrante">Hago el cuadrante</a><a href="#mi-turno">¿Es legal mi turno?</a></nav>
+</header>
+
+<main id="cuadrante">
+<section class="hoja" id="semana">
+  <h1>El cuadrante de la semana, hecho solo</h1>
+  <p id="ejemplo" class="nota">Esto es un negocio de ejemplo. Toca Cuadrar para verlo trabajar o <button class="enlace" id="mio">empieza con el tuyo</button>.</p>
+  <div class="titulo"><b id="negocio"></b><button id="lunes" class="enlace" aria-haspopup="dialog"></button></div>
+  <table id="tabla"><thead></thead><tbody></tbody></table>
+  <div class="botones">
+    <button class="boton cuadrar" id="cuadrar">Cuadrar</button>
+    <button class="boton" id="mandar">Mandar por WhatsApp</button>
+  </div>
+</section>
+<section class="hoja lado">
+  <div id="notas" aria-live="polite"></div>
+  <div class="botones">
+    <button class="boton hueco" id="siguiente">Semana siguiente</button>
+    <button class="boton hueco" id="excel">Descargar para Excel</button>
+    <button class="boton hueco" id="imprimir">Imprimir</button>
+  </div>
+</section>
+
+<section class="hoja ancha" id="ajustes">
+  <h2>Tu equipo</h2>
+  <p>Toca a cada persona para poner sus horas de contrato y los días que no puede.</p>
+  <div id="equipo"></div>
+  <button class="boton hueco" id="mas">Añadir persona</button>
+  <h2>Turnos y gente que hace falta</h2>
+  <p id="balance"></p>
+  <div id="turnos"></div>
+  <button class="boton hueco" id="otro">Añadir turno</button>
+  <label class="caja"><input type="checkbox" id="jefes"> En cada turno tiene que haber una persona encargada</label>
+  <h2>Tus datos</h2>
+  <label for="nombre">Nombre del negocio</label><input id="nombre" maxlength="40">
+  <p class="nota">Todo se guarda en este móvil y no se envía a ningún sitio. Si cambias de móvil, llévate una copia.</p>
+  <div class="botones"><button class="boton hueco" id="copia">Guardar una copia</button><label class="boton hueco" for="cargar">Cargar una copia</label><input type="file" id="cargar" class="sr" accept=".json,application/json"><button class="boton hueco" id="nuevo">Empezar otro negocio</button></div>
+</section>
+</main>
+
+<main id="mi-turno" hidden>
+<section class="hoja">
+  <h1>¿Es legal tu turno?</h1>
+  <p>Pon tus horas de esta semana y te lo corrijo con boli rojo.</p>
+  <p class="nota" id="ejemplo2">Es un ejemplo: cambia las horas por las tuyas.</p>
+  <fieldset><legend>Tu contrato</legend><div class="opciones"><label><input type="radio" name="contrato" id="completo" checked><span>Completo (40 h)</span></label><label><input type="radio" name="contrato" id="parcial"><span>Parcial</span></label></div>
+    <div id="cuantas" hidden><label for="hcontrato">Horas a la semana que pone en tu contrato</label><input type="number" id="hcontrato" inputmode="decimal" min="1" max="39" value="20"></div></fieldset>
+  <div id="horario"></div>
+  <div class="botones"><button class="boton hueco" id="igual">Todos los días como el lunes</button><button class="boton hueco" id="partido" aria-pressed="false">Hago turno partido</button><button class="boton hueco" id="dos" aria-pressed="false">Añadir otra semana</button></div>
+</section>
+<section class="hoja lado">
+  <div id="veredicto" aria-live="polite"></div>
+  <div class="botones"><button class="boton cuadrar" id="compartir">Compartir la corrección</button></div>
+  <div id="carta"><h2>Mensaje para tu encargado</h2><p id="mensaje"></p><button class="boton hueco" id="copiar">Copiar mensaje</button></div>
+</section>
+</main>
+
+<section class="hoja ancha dudas">
+  <h2>Lo que dice la ley sobre los turnos</h2>
+  <details><summary>¿Cuántas horas tiene que haber entre un turno y otro?</summary><p>12 como mínimo, desde que sales hasta que vuelves a entrar (artículo 34.3 del Estatuto de los Trabajadores). Si trabajas a turnos rotativos, el día que cambias de turno puede bajar hasta 7, pero la diferencia se devuelve en los días siguientes (Real Decreto 1561/1995, artículo 19).</p></details>
+  <details><summary>¿Cuánto descanso hay a la semana?</summary><p>Día y medio seguido (artículo 37.1). Se cuenta en horas seguidas y no se puede solapar con las 12 entre turnos (Tribunal Supremo, 12 de marzo de 2026), así que en la práctica son 48 horas sin trabajar. Se puede acumular en 14 días. En el trabajo a turnos, y en comercio y hostelería si está pactado, el medio día se puede juntar en 4 semanas.</p></details>
+  <details><summary>Tengo un contrato parcial. ¿Pueden pedirme más horas?</summary><p>Solo si has firmado un pacto de horas complementarias, con un tope general del 30 % de tu contrato y del 60 % si lo dice tu convenio. Tienen que avisarte con 3 días, salvo que tu convenio ponga menos. Desde el 19 de noviembre de 2026, si no te avisan a tiempo puedes negarte, y si te las cancelan te las pagan igual (artículo 12.5). Con contrato indefinido también pueden ofrecerte otras voluntarias, y decir que no no tiene consecuencias.</p></details>
+  <details><summary>¿Y si mi cuadrante no cumple?</summary><p>Pide el cambio por escrito, aunque sea con un mensaje. Si no lo arreglan, habla con el comité, con un sindicato o con la Inspección de Trabajo. Guarda fotos de los cuadrantes.</p></details>
+  <details><summary>¿Cuánto cuesta Cuádralo?</summary><p id="precio"></p></details>
+  <p class="nota">Cuádralo aplica las normas generales de España, revisadas en diciembre de 2026. Tu convenio puede mejorarlas o tener excepciones, y hay sectores con reglas propias. Es una ayuda, no un consejo legal.</p>
+</section>
+
+<script src="config.js"></script>
+<script src="codigos.js"></script>
+<script src="comun.js"></script>
+<script src="logica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
