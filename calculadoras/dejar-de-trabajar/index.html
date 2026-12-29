@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿A qué edad puedo dejar de trabajar? Calculadora FIRE para España</title>
+<meta name="description" content="Calcula a qué edad puedes vivir de tus ahorros en España, con impuestos, inflación y pensión pública, y cuánto tienes que ahorrar al mes para lograrlo antes.">
+<link rel="canonical" href="https://jalara1967.github.io/apps/calculadoras/dejar-de-trabajar/">
+<meta name="theme-color" content="#14251f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="¿A qué edad puedo dejar de trabajar? Calculadora FIRE para España">
+<meta property="og:description" content="Calcula a qué edad puedes vivir de tus ahorros en España, con impuestos, inflación y pensión pública, y cuánto tienes que ahorrar al mes para lograrlo antes.">
+<meta property="og:url" content="https://jalara1967.github.io/apps/calculadoras/dejar-de-trabajar/">
+<meta property="og:image" content="https://jalara1967.github.io/apps/calculadoras/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icono.svg">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<nav><a href="../">Todas las calculadoras</a></nav>
+<h1>A qué edad puedes dejar de trabajar</h1>
+<p>La regla del 4 % está pensada para Estados Unidos. Esta calculadora va año a año hasta los 95 con los impuestos españoles. Los números que ves son un ejemplo: pon los tuyos.</p>
+
+<div class="dos">
+<div id="cabeza" role="status"><div id="titulo"></div><div id="total"></div></div>
+<form id="f" autocomplete="off">
+<fieldset><legend>Hoy</legend>
+<label><span>Tu edad</span><input name="edad" inputmode="decimal" value="30" data-entero data-min="16" data-max="79"></label>
+<label><span>Dinero ahorrado e invertido, en&nbsp;€</span><input name="patrimonio" inputmode="decimal" value="10.000"></label>
+<label><span>Lo que inviertes al mes, en&nbsp;€<small>Se supone que sube con los precios</small></span><input name="ahorro" inputmode="decimal" value="300"></label>
+</fieldset>
+<fieldset><legend>Cuando lo dejes</legend>
+<label><span>Lo que gastarás al mes, en&nbsp;€<small>A precios de hoy</small></span><input name="gasto" inputmode="decimal" value="1.200"></label>
+<label><span>Pensión pública neta desde los 67, en&nbsp;€ al mes<small>A precios de hoy. Pon 0 si no quieres contar con ella</small></span><input name="pension" inputmode="decimal" value="600"></label>
+</fieldset>
+<fieldset><legend>Lo que supones</legend>
+<label><span>Rentabilidad anual, en&nbsp;%<small>Después de comisiones</small></span><input name="rentabilidad" inputmode="decimal" value="6" data-pct data-max="20"></label>
+<label><span>Subida anual de precios, en&nbsp;%</span><input name="inflacion" inputmode="decimal" value="2,5" data-pct data-max="20"></label>
+</fieldset>
+<fieldset><legend>Tu objetivo</legend>
+<label><span>Edad a la que te gustaría dejarlo</span><input name="objetivo" inputmode="decimal" value="50" data-entero data-min="16" data-max="80"></label>
+</fieldset>
+</form>
+<section id="detalle" aria-label="Desglose"><dl id="lineas"></dl><p id="aviso"></p></section>
+</div>
+
+<h2>Cómo se calcula</h2>
+<p>Hasta que lo dejas, tu dinero crece y sigues aportando. Después, cada año vendes lo justo para vivir y pagas impuestos solo por la parte que es ganancia. La edad que sale es la primera en la que el dinero aguanta hasta los 95.</p>
+<h2>Dudas habituales</h2>
+<h3>¿Qué rentabilidad pongo?</h3>
+<p>Nadie la conoce de antemano. Lo útil es probar varias y mirar cuánto cambia la edad: si con dos puntos menos el plan se hunde, depende demasiado de la suerte.</p>
+<h3>¿Cobraré pensión si dejo de trabajar joven?</h3>
+<p>Para la pensión contributiva hacen falta al menos 15 años cotizados, y dos de ellos dentro de los 15 anteriores a jubilarte. Quien lo deja a los 40 puede cumplir lo primero y fallar en lo segundo. Con menos años cotizados, la pensión también es menor. Consulta tu caso en la Seguridad Social antes de contar con ella.</p>
+<h3>¿Por qué necesito más de lo que dice la regla del 4 %?</h3>
+<p>Porque esa regla se pensó para 30 años y sin contar impuestos. Si lo dejas a los 45, tu dinero tiene que durar 50.</p>
+<h2>Qué no tiene en cuenta</h2>
+<p>Es una estimación, no asesoramiento financiero. Supone la misma rentabilidad todos los años; en la realidad hay caídas, y una fuerte justo al dejar de trabajar puede arruinar el plan. Supone también que todo lo que tienes hoy es dinero puesto por ti, sin ganancias acumuladas, y que Hacienda no cambia los tramos. No sirve para los impuestos del País Vasco ni Navarra.</p>
+<p>Tus cifras no salen de tu navegador: no se guardan ni se envían.</p>
+
+<h2>Otras calculadoras</h2>
+<ul class="lista">
+<li><a href="../impuestos-inversiones/"><b>Impuestos de tus inversiones</b>P2P, cuentas, dividendos y ventas de ETFs: cuánto pagas o te devuelven.</a></li>
+<li><a href="../rentabilidad-p2p/"><b>Rentabilidad real de un P2P</b>Lo que queda del interés anunciado tras impagos, impuestos e inflación.</a></li>
+<li><a href="../cuenta-remunerada/"><b>Lo que te deja limpio una cuenta remunerada</b>Intereses netos, con promociones y límite de saldo.</a></li>
+</ul>
+</main>
+<script src="../logica.js"></script>
+<script src="../pagina.js"></script>
+<script>
+calculadora(x => {
+  const edad = edadLibre(x), con = (cambio) => { const e = edadLibre({ ...x, ...cambio }); return e === null ? 'Después de los 80' : `${e} años`; };
+  const lineas = [];
+  if (edad !== null) lineas.push(['Dinero que tendrías entonces, a precios de hoy', euros(vida(x, edad).anos[edad - x.edad][1], 0)]);
+  if (x.rentabilidad >= .02) lineas.push(['Si rinde dos puntos menos', con({ rentabilidad: x.rentabilidad - .02 })]);
+  lineas.push(['Si inviertes 100 € más al mes', con({ ahorro: x.ahorro + 100 })]);
+  if (x.gasto > 100) lineas.push(['Si gastas 100 € menos al mes', con({ gasto: x.gasto - 100 })]);
+  const falta = ahorroPara(x, x.objetivo);
+  const aviso = falta === 0 ? `Para dejarlo a los ${x.objetivo} no necesitas ahorrar más: con lo que ya tienes te llega.`
+    : falta === null ? `Dejarlo a los ${x.objetivo} no es posible con estos números.`
+    : `Para dejarlo a los ${x.objetivo} tendrías que invertir ${euros(falta, 0)} al mes.`;
+  return { titulo: edad === null ? 'Con estos números, sería' : 'Podrías dejarlo con', total: edad === null ? 'Después de los 80' : `${edad} años`, lineas, aviso };
+});
+</script>
+</body>
+</html>

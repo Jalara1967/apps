@@ -4,6 +4,8 @@ Cada carpeta es una app entera: se abre con un enlace, se instala en el móvil y
 
 `mi-dinero` y `gimnasio` son de uso propio: no se venden, no salen en la portada ni en el mapa del sitio, y lo que se apunta en ellas se queda en cada móvil.
 
+`calculadoras` son páginas para que las encuentren en Google. Los cálculos están en `calculadoras/logica.js`, lo que une el formulario con el resultado en `pagina.js` y el aspecto en `estilo.css`. **Cada enero** hay que revisar los tramos de `logica.js` y las fechas y casillas que citan los textos.
+
 ## Publicar gratis en GitHub Pages
 1. Crea en GitHub un repositorio público que se llame `apps` y sube todo lo que hay aquí.
 2. En el repositorio: Settings, Pages, Branch `main`, carpeta `/ (root)`, Save.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de cuenta remunerada: intereses netos tras impuestos</title>
+<meta name="description" content="Calcula cuánto te deja limpio una cuenta remunerada: TAE, promoción de bienvenida, límite de saldo, aportaciones, impuestos e inflación. Gratis y sin registro.">
+<link rel="canonical" href="https://jalara1967.github.io/apps/calculadoras/cuenta-remunerada/">
+<meta name="theme-color" content="#14251f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de cuenta remunerada: intereses netos tras impuestos">
+<meta property="og:description" content="Calcula cuánto te deja limpio una cuenta remunerada: TAE, promoción de bienvenida, límite de saldo, aportaciones, impuestos e inflación. Gratis y sin registro.">
+<meta property="og:url" content="https://jalara1967.github.io/apps/calculadoras/cuenta-remunerada/">
+<meta property="og:image" content="https://jalara1967.github.io/apps/calculadoras/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icono.svg">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<nav><a href="../">Todas las calculadoras</a></nav>
+<h1>Lo que te deja limpio una cuenta remunerada</h1>
+<p>Con la oferta de bienvenida, el límite de saldo y los impuestos ya descontados. Los números que ves son un ejemplo: pon los de tu banco.</p>
+
+<div class="dos">
+<div id="cabeza" role="status"><div id="titulo"></div><div id="total"></div></div>
+<form id="f" autocomplete="off">
+<fieldset><legend>Tu dinero</legend>
+<label><span>Dinero que metes al empezar, en&nbsp;€</span><input name="saldo" inputmode="decimal" value="10.000"></label>
+<label><span>Lo que añades cada mes, en&nbsp;€</span><input name="mensual" inputmode="decimal" value="100"></label>
+<label><span>Meses que lo dejas</span><input name="meses" inputmode="decimal" value="12" data-entero data-min="1" data-max="600"></label>
+</fieldset>
+<fieldset><legend>La cuenta</legend>
+<label><span>Interés normal (TAE), en&nbsp;%</span><input name="tae" inputmode="decimal" value="2" data-pct data-max="30"></label>
+<label><span>Interés de la oferta de bienvenida, en&nbsp;%<small>Déjalo vacío si no hay</small></span><input name="promo" inputmode="decimal" placeholder="0" data-pct data-max="30"></label>
+<label><span>Meses que dura la oferta</span><input name="mesesPromo" inputmode="decimal" placeholder="0" data-entero data-max="600"></label>
+<label><span>Saldo máximo que da intereses, en&nbsp;€<small>Déjalo vacío si no hay límite</small></span><input name="limite" inputmode="decimal" placeholder="0"></label>
+</fieldset>
+<fieldset><legend>Para comparar</legend>
+<label><span>Subida anual de precios, en&nbsp;%<small>4 % en noviembre de 2026, según el INE</small></span><input name="inflacion" inputmode="decimal" value="4" data-pct data-max="30"></label>
+</fieldset>
+</form>
+<section id="detalle" aria-label="Desglose"><dl id="lineas"></dl><p id="aviso"></p></section>
+</div>
+
+<h2>Dudas habituales</h2>
+<h3>¿Qué diferencia hay entre TIN y TAE?</h3>
+<p>El TIN es el interés sin más. La TAE incluye cada cuánto te pagan y las comisiones, así que es la que sirve para comparar dos cuentas. Pon la TAE aquí.</p>
+<h3>¿Me quitan los impuestos automáticamente?</h3>
+<p>Las entidades españolas retienen un 19 % al pagarte. Muchas extranjeras no retienen nada, y entonces te toca a ti incluir los intereses en la declaración. Al final se paga lo mismo.</p>
+<h3>¿Está seguro el dinero?</h3>
+<p>El fondo de garantía de depósitos cubre hasta 100.000 € por cliente y banco. Comprueba que tu dinero está en un depósito y no en un fondo monetario, que no tiene esa cobertura.</p>
+<h2>Qué no tiene en cuenta</h2>
+<p>Es una estimación, no asesoramiento financiero. Supone que cobras los intereses cada mes, que el interés no cambia y que esta cuenta es tu único ahorro que tributa. No sirve para los impuestos del País Vasco ni Navarra.</p>
+<p>Tus cifras no salen de tu navegador: no se guardan ni se envían.</p>
+
+<h2>Otras calculadoras</h2>
+<ul class="lista">
+<li><a href="../impuestos-inversiones/"><b>Impuestos de tus inversiones</b>P2P, cuentas, dividendos y ventas de ETFs: cuánto pagas o te devuelven.</a></li>
+<li><a href="../dejar-de-trabajar/"><b>A qué edad puedes dejar de trabajar</b>Con impuestos, inflación y pensión. Y cuánto ahorrar para llegar antes.</a></li>
+<li><a href="../rentabilidad-p2p/"><b>Rentabilidad real de un P2P</b>Lo que queda del interés anunciado tras impagos, impuestos e inflación.</a></li>
+</ul>
+</main>
+<script src="../logica.js"></script>
+<script src="../pagina.js"></script>
+<script>
+calculadora(x => {
+  const r = cuenta(x), pierde = r.hoy < r.puesto;
+  const lineas = [['Intereses antes de impuestos', euros(r.intereses)], ['Impuestos', euros(-r.tributos)], ['Dinero que has metido', euros(r.puesto)], ['Tendrías en total', euros(r.final)], ['Eso, a precios de hoy', euros(r.hoy)]];
+  const aviso = (x.promo > 0) !== (x.mesesPromo > 0) ? 'Para contar la oferta de bienvenida, rellena su interés y sus meses.'
+    : x.inflacion ? `Para no perder poder de compra con los precios subiendo un ${pct(x.inflacion)}, necesitarías una cuenta al ${pct(x.inflacion / .81)}.` : '';
+  return { titulo: 'Intereses limpios que te quedan', total: euros(r.neto), lineas, aviso };
+});
+</script>
+</body>
+</html>

@@ -54,5 +54,7 @@ self.addEventListener('fetch', e => {
 `);
   if (!personales.includes(a)) urls.splice(1, 0, `${WEB}${a}/`);
 }
+// Las calculadoras son páginas sueltas: ni se instalan ni guardan nada.
+urls.push(`${WEB}calculadoras/`, ...readdirSync('calculadoras', { withFileTypes: true }).filter(d => d.isDirectory()).map(d => `${WEB}calculadoras/${d.name}/`));
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`Listo: ${apps.join(', ')} y ${urls.length} páginas en el mapa del sitio.`);

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de impuestos: P2P, intereses, dividendos y ETFs (Renta 2026)</title>
+<meta name="description" content="Calcula cuánto IRPF pagas por préstamos P2P, cuentas remuneradas, dividendos y ventas de ETFs o acciones. Compensa pérdidas y retenciones. Gratis y sin registro.">
+<link rel="canonical" href="https://jalara1967.github.io/apps/calculadoras/impuestos-inversiones/">
+<meta name="theme-color" content="#14251f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de impuestos: P2P, intereses, dividendos y ETFs (Renta 2026)">
+<meta property="og:description" content="Calcula cuánto IRPF pagas por préstamos P2P, cuentas remuneradas, dividendos y ventas de ETFs o acciones. Compensa pérdidas y retenciones. Gratis y sin registro.">
+<meta property="og:url" content="https://jalara1967.github.io/apps/calculadoras/impuestos-inversiones/">
+<meta property="og:image" content="https://jalara1967.github.io/apps/calculadoras/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icono.svg">
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<main>
+<nav><a href="../">Todas las calculadoras</a></nav>
+<h1>Cuánto se lleva Hacienda de tus inversiones</h1>
+<p>Préstamos P2P, cuentas remuneradas, dividendos y ventas de ETFs o acciones, todo junto. Para lo ganado en 2026, que se declara en primavera de 2027.</p>
+
+<div class="dos">
+<div id="cabeza" role="status"><div id="titulo"></div><div id="total"></div></div>
+<form id="f" autocomplete="off">
+<fieldset><legend>Lo que has cobrado en el año</legend>
+<label><span>Intereses de préstamos P2P<small>Brutos, antes de cualquier retención</small></span><input name="p2p" inputmode="decimal" placeholder="0"></label>
+<label><span>Intereses de cuentas y depósitos<small>Brutos</small></span><input name="cuentas" inputmode="decimal" placeholder="0"></label>
+<label><span>Dividendos<small>Brutos</small></span><input name="div" inputmode="decimal" placeholder="0"></label>
+</fieldset>
+<fieldset><legend>Lo que has vendido</legend>
+<label><span>Ganancias por ventas<small>ETFs, acciones, fondos, criptomonedas</small></span><input name="gan" inputmode="decimal" placeholder="0"></label>
+<label><span>Pérdidas por ventas<small>Escríbelas sin signo menos</small></span><input name="per" inputmode="decimal" placeholder="0"></label>
+<label><span>Pérdidas pendientes de los cuatro años anteriores<small>De ventas, si las declaraste</small></span><input name="antes" inputmode="decimal" placeholder="0"></label>
+</fieldset>
+<fieldset><legend>Lo que ya te han quitado</legend>
+<label><span>Retenido en España</span><input name="retES" inputmode="decimal" placeholder="0"></label>
+<label><span>Retenido en otro país</span><input name="retEX" inputmode="decimal" placeholder="0"></label>
+<label><span>Cobros a los que se aplicó esa retención extranjera<small>El importe bruto</small></span><input name="baseEX" inputmode="decimal" placeholder="0"></label>
+</fieldset>
+<fieldset><legend>Tu situación</legend>
+<label><span>¿Tienes sueldo, pensión u otros ingresos?<small>Si solo vives de esto, tus primeros 5.550 € no pagan</small></span><select name="soloEsto"><option value="0">Sí</option><option value="1">No</option></select></label>
+</fieldset>
+</form>
+<section id="detalle" aria-label="Desglose"><dl id="lineas"></dl><p id="aviso"></p></section>
+</div>
+
+<h2>Los tramos que se aplican</h2>
+<table><thead><tr><th>Parte de la ganancia</th><th>Impuesto</th></tr></thead><tbody>
+<tr><td>Hasta 6.000 €</td><td>19 %</td></tr><tr><td>De 6.000 a 50.000 €</td><td>21 %</td></tr>
+<tr><td>De 50.000 a 200.000 €</td><td>23 %</td></tr><tr><td>De 200.000 a 300.000 €</td><td>27 %</td></tr>
+<tr><td>Más de 300.000 €</td><td>30 %</td></tr></tbody></table>
+
+<h2>Dudas habituales</h2>
+<h3>¿Hay que declarar los préstamos P2P de plataformas extranjeras?</h3>
+<p>Sus intereses tributan en España aunque la plataforma esté fuera, y es posible que no aparezcan en el borrador. En la Renta 2025 los intereses iban en la casilla 0027; comprueba el número en la campaña de 2027.</p>
+<h3>¿Puedo restar las pérdidas de ETFs a los intereses?</h3>
+<p>Sí, con un límite. Primero se restan a tus ganancias por ventas. Si aún queda pérdida, puede reducir hasta un 25 % de tus intereses y dividendos. El resto se guarda para los cuatro años siguientes.</p>
+<h3>¿Y si otro país ya me ha retenido impuestos?</h3>
+<p>Puedes descontarlo, pero solo hasta lo que España cobraría por ese mismo dinero. Si hay convenio con ese país, el límite puede ser menor y el exceso se reclama allí. En la Renta 2025 era la casilla 0588.</p>
+<h3>¿Un préstamo P2P impagado cuenta como pérdida?</h3>
+<p>Que se retrase no basta. Hacienda exige requisitos concretos, así que esta calculadora no lo resta.</p>
+
+<h2>Qué no tiene en cuenta</h2>
+<p>Es una estimación, no asesoramiento fiscal. No sirve para el País Vasco ni Navarra. No incluye comisiones deducibles, otras deducciones ni los mínimos por hijos o edad. Si vendes con pérdidas y recompras lo mismo en poco tiempo, puede que no puedas restarlas todavía.</p>
+<p>Fuentes: Agencia Tributaria, <a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/8-cumplimentacion-irpf/8_1-base-imponible-general-base-ahorro/8_1_3-base-imponible-ahorro.html">base del ahorro</a> y <a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/8-cumplimentacion-irpf/8_1-base-imponible-general-base-ahorro/8_1_4-compensaciones-partidas-negativas-base-ahorro.html">pérdidas de años anteriores</a>.</p>
+<p>Tus cifras no salen de tu navegador: no se guardan ni se envían.</p>
+
+<h2>Otras calculadoras</h2>
+<ul class="lista">
+<li><a href="../dejar-de-trabajar/"><b>A qué edad puedes dejar de trabajar</b>Con impuestos, inflación y pensión. Y cuánto ahorrar para llegar antes.</a></li>
+<li><a href="../rentabilidad-p2p/"><b>Rentabilidad real de un P2P</b>Lo que queda del interés anunciado tras impagos, impuestos e inflación.</a></li>
+<li><a href="../cuenta-remunerada/"><b>Lo que te deja limpio una cuenta remunerada</b>Intereses netos, con promociones y límite de saldo.</a></li>
+</ul>
+</main>
+<script src="../logica.js"></script>
+<script src="../pagina.js"></script>
+<script>
+calculadora(x => {
+  const r = impuestos(x), dev = r.final < -.005, avisos = [];
+  const lineas = [['Intereses y dividendos', euros(r.rend)], ['Ventas (ganancias menos pérdidas)', euros(r.saldo)]];
+  if (r.compensado) lineas.push(['Pérdidas que te ahorran impuestos', euros(-r.compensado)]);
+  lineas.push(['Cantidad que tributa', euros(r.base)], ['Impuesto total', euros(r.imp)]);
+  if (x.retEX) lineas.push(['Descuento por lo retenido fuera', euros(-r.fuera)]);
+  if (x.retES) lineas.push(['Ya retenido en España', euros(-x.retES)]);
+  if (r.pendiente > .005) avisos.push(`Te quedan ${euros(r.pendiente)} de pérdidas para compensar más adelante, con un plazo de cuatro años desde que las tuviste.`);
+  if (x.retEX && !x.baseEX) avisos.push('Falta indicar a qué cobros se aplicó la retención extranjera; sin eso no se descuenta.');
+  return { titulo: dev ? 'Te devolverían unos' : 'Te quedaría por pagar', total: euros(Math.abs(r.final)), lineas, aviso: avisos.join(' ') };
+});
+</script>
+</body>
+</html>
